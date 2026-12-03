@@ -1,0 +1,1096 @@
+import React, { useState } from "react";
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  CloudRain,
+  Droplets,
+  FileText,
+  Home,
+  Loader2,
+  Mail,
+  MapPin,
+  Menu,
+  Phone,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Wrench,
+  X,
+} from "lucide-react";
+
+/**
+ * ============================================================================
+ * CLIENT CONFIGURATION — Edit this object to swap clients in 60 seconds.
+ * ============================================================================
+ */
+interface GoogleReview {
+  author: string;
+  text: string;
+  rating: 5;
+  timeAgo: string;
+}
+
+interface ClientConfig {
+  companyName: string;
+  phoneDisplay: string;
+  phoneHref: string;
+  email: string;
+  address: string;
+  cityArea: string;
+  rating: string;
+  reviewCount: string;
+  hours: string;
+  web3formsKey: string;
+  reviews: GoogleReview[];
+}
+
+export const CLIENT_CONFIG: ClientConfig = {
+  companyName: "Hello Roofing",
+  phoneDisplay: "(214) 893-5693",
+  phoneHref: "tel:+12148935693",
+  email: "info@helloroofing.com",
+  address: "919 N Bishop Ave C, Dallas, TX 75208",
+  cityArea: "Dallas & DFW Metroplex",
+  rating: "4.9",
+  reviewCount: "71",
+  hours: "Mon–Sat: 7:00 AM – 7:00 PM",
+  web3formsKey: "YOUR_WEB3FORMS_ACCESS_KEY",
+  reviews: [
+    {
+      author: "Marcus T.",
+      text: "Hail cracked several shingles on our Bishop Arts home last spring. Hello Roofing came out the next morning, showed us clear photos of the damage, and handled the whole replacement in one day. Yard was spotless afterward.",
+      rating: 5,
+      timeAgo: "2 weeks ago",
+    },
+    {
+      author: "Sandra Alvarez",
+      text: "Another roofer tried to sell us a full replacement for a leak around our chimney. Hello Roofing inspected it honestly, fixed the flashing, and replaced a few shingles for a fair price. Zero pressure and super professional.",
+      rating: 5,
+      timeAgo: "1 month ago",
+    },
+    {
+      author: "David & Karen Miller",
+      text: "Fast communication from start to finish. They walked our adjuster through the hail report, kept our landscaping protected during tear-off, and ran the magnet sweep twice before leaving. Best contractor experience we've had in Dallas.",
+      rating: 5,
+      timeAgo: "2 months ago",
+    },
+  ],
+};
+
+const HERO_BG_IMAGE =
+  "https://images.unsplash.com/photo-1762363144933-a9bea5d5aee3?fm=jpg&q=80&w=1920&auto=format&fit=crop";
+const CTA_BG_IMAGE =
+  "https://images.unsplash.com/photo-1776685107181-c6caafb712bc?fm=jpg&q=80&w=1920&auto=format&fit=crop";
+
+const SERVICE_OPTIONS = [
+  "Free Roof Inspection",
+  "Storm / Hail Damage",
+  "Roof Leak Repair",
+  "Full Roof Replacement",
+  "Gutters / Other",
+] as const;
+
+type ServiceOption = (typeof SERVICE_OPTIONS)[number];
+
+const TRUST_BAR_ITEMS = [
+  {
+    icon: Clock,
+    label: "Free 24-Hr Inspections",
+  },
+  {
+    icon: ShieldCheck,
+    label: "Licensed & Insured",
+  },
+  {
+    icon: FileText,
+    label: "Insurance Claim Documentation",
+  },
+  {
+    icon: Sparkles,
+    label: "Full Yard Nail Sweep",
+  },
+];
+
+const CORE_SERVICES: Array<{
+  title: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+  serviceOption: ServiceOption;
+}> = [
+  {
+    title: "Roof Replacement",
+    description:
+      "Asphalt shingle & metal upgrades built for Texas heat and hail.",
+    icon: Home,
+    serviceOption: "Full Roof Replacement",
+  },
+  {
+    title: "Storm & Hail Damage Repair",
+    description:
+      "Fast tarping, photo documentation, and insurance adjuster walk-throughs.",
+    icon: CloudRain,
+    serviceOption: "Storm / Hail Damage",
+  },
+  {
+    title: "Emergency Roof Leak Repair",
+    description:
+      "Flashing, vents, valleys, and missing shingles fixed fast.",
+    icon: Droplets,
+    serviceOption: "Roof Leak Repair",
+  },
+  {
+    title: "Roof Inspections & Maintenance",
+    description:
+      "Honest assessments—we never push a new roof if a repair works.",
+    icon: ClipboardCheck,
+    serviceOption: "Free Roof Inspection",
+  },
+];
+
+const PROCESS_STEPS = [
+  {
+    step: "01",
+    title: "Free 24-Hour Inspection",
+    description:
+      "We inspect your roof and show you clear photos—no guesswork.",
+  },
+  {
+    step: "02",
+    title: "Transparent Written Quote",
+    description:
+      "Upfront pricing or clear insurance scope with zero surprises.",
+  },
+  {
+    step: "03",
+    title: "Fast Install & Spotless Cleanup",
+    description:
+      "Done in 1–2 days with a magnetic nail sweep of your yard.",
+  },
+];
+
+const DFW_CITIES = [
+  "Dallas",
+  "Oak Cliff",
+  "Lakewood",
+  "Richardson",
+  "Garland",
+  "Irving",
+  "Plano",
+  "Carrollton",
+  "Mesquite",
+  "Arlington",
+];
+
+function GoldStars({ count = 5 }: { count?: number }) {
+  return (
+    <div
+      className="flex items-center gap-0.5"
+      aria-label={`${count} out of 5 stars`}
+    >
+      {Array.from({ length: count }).map((_, idx) => (
+        <Star
+          key={idx}
+          className="h-4 w-4 fill-amber-400 text-amber-400"
+          aria-hidden="true"
+        />
+      ))}
+    </div>
+  );
+}
+
+export default function App() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const [formData, setFormData] = useState<{
+    name: string;
+    phone: string;
+    address: string;
+    service: ServiceOption;
+    botcheck: boolean;
+  }>({
+    name: "",
+    phone: "",
+    address: "",
+    service: "Free Roof Inspection",
+    botcheck: false,
+  });
+
+  const [submitStatus, setSubmitStatus] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const scrollToSection = (
+    sectionId: string,
+    preselectService?: ServiceOption
+  ) => {
+    setMobileMenuOpen(false);
+    if (preselectService) {
+      setFormData((prev) => ({ ...prev, service: preselectService }));
+      if (submitStatus !== "idle") {
+        setSubmitStatus("idle");
+      }
+    }
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (formData.botcheck) {
+      return;
+    }
+
+    setSubmitStatus("submitting");
+    setErrorMessage("");
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: CLIENT_CONFIG.web3formsKey,
+          subject: "New Roof Inspection Lead from Website",
+          from_name: CLIENT_CONFIG.companyName,
+          botcheck: formData.botcheck,
+          name: formData.name.trim(),
+          phone: formData.phone.trim(),
+          property_address: formData.address.trim(),
+          service_needed: formData.service,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        setSubmitStatus("success");
+        setFormData({
+          name: "",
+          phone: "",
+          address: "",
+          service: "Free Roof Inspection",
+          botcheck: false,
+        });
+      } else {
+        setSubmitStatus("error");
+        setErrorMessage(
+          result?.message ||
+            "We couldn't submit your request online right now."
+        );
+      }
+    } catch {
+      setSubmitStatus("error");
+      setErrorMessage(
+        "Unable to connect right now. Please call us directly for immediate help."
+      );
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900 antialiased selection:bg-[#EA580C] selection:text-white">
+      {/* 1. STICKY HEADER */}
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-8">
+          {/* Brand Logo */}
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="flex items-center gap-2.5 focus:outline-none"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0F172A] text-white shadow-sm">
+              <ShieldCheck className="h-5 w-5 text-[#EA580C]" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-lg font-extrabold tracking-tight text-[#0F172A] sm:text-xl">
+                {CLIENT_CONFIG.companyName}
+              </span>
+              <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-slate-500 sm:block">
+                Dallas, TX Roofing
+              </span>
+            </div>
+          </a>
+
+          {/* Desktop Anchor Navigation */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden items-center gap-8 md:flex"
+          >
+            <a
+              href="#services"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection("services");
+              }}
+              className="text-sm font-semibold text-slate-700 transition-colors hover:text-[#EA580C]"
+            >
+              Services
+            </a>
+            <a
+              href="#process"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection("process");
+              }}
+              className="text-sm font-semibold text-slate-700 transition-colors hover:text-[#EA580C]"
+            >
+              Process
+            </a>
+            <a
+              href="#reviews"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection("reviews");
+              }}
+              className="text-sm font-semibold text-slate-700 transition-colors hover:text-[#EA580C]"
+            >
+              Reviews
+            </a>
+            <a
+              href="#service-area"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection("service-area");
+              }}
+              className="text-sm font-semibold text-slate-700 transition-colors hover:text-[#EA580C]"
+            >
+              Service Area
+            </a>
+          </nav>
+
+          {/* Header Actions */}
+          <div className="flex items-center gap-3">
+            <a
+              href={CLIENT_CONFIG.phoneHref}
+              className="hidden items-center gap-2 text-sm font-bold text-[#0F172A] transition-colors hover:text-[#EA580C] lg:flex"
+            >
+              <Phone className="h-4 w-4 text-[#EA580C]" />
+              <span>{CLIENT_CONFIG.phoneDisplay}</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => scrollToSection("inspection-form")}
+              className="hidden rounded-lg bg-[#EA580C] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#C2410C] focus:outline-none focus:ring-2 focus:ring-[#EA580C] focus:ring-offset-2 sm:inline-flex"
+            >
+              Free Inspection
+            </button>
+
+            {/* Mobile Phone Shortcut + Menu Button */}
+            <a
+              href={CLIENT_CONFIG.phoneHref}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F172A] px-3 py-2 text-xs font-bold text-white sm:hidden"
+            >
+              <Phone className="h-3.5 w-3.5 text-[#EA580C]" />
+              <span>Call</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-label="Toggle navigation menu"
+              className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-50 md:hidden"
+            >
+              {mobileMenuOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Dropdown Navigation */}
+        {mobileMenuOpen && (
+          <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
+            <div className="flex flex-col space-y-3">
+              <a
+                href="#services"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("services");
+                }}
+                className="rounded-md px-2 py-1.5 text-base font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                Services
+              </a>
+              <a
+                href="#process"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("process");
+                }}
+                className="rounded-md px-2 py-1.5 text-base font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                Process
+              </a>
+              <a
+                href="#reviews"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("reviews");
+                }}
+                className="rounded-md px-2 py-1.5 text-base font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                Reviews
+              </a>
+              <a
+                href="#service-area"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection("service-area");
+                }}
+                className="rounded-md px-2 py-1.5 text-base font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                Service Area
+              </a>
+              <div className="border-t border-slate-100 pt-3">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection("inspection-form")}
+                  className="w-full rounded-lg bg-[#EA580C] px-4 py-3 text-center text-sm font-bold text-white hover:bg-[#C2410C]"
+                >
+                  Free Inspection
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </header>
+
+      <main id="top">
+        {/* 2. HERO SECTION (SPLIT 2-COLUMN ON DESKTOP, STACKED ON MOBILE) */}
+        <section className="relative overflow-hidden bg-[#0F172A] py-12 text-white sm:py-16 lg:py-20">
+          {/* Background Residential Roof Photo + Dark Slate Overlay */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url('${HERO_BG_IMAGE}')` }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#0F172A]/95 via-[#0F172A]/90 to-[#0F172A]/80"
+          />
+
+          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              {/* Hero Left Column */}
+              <div className="lg:col-span-7">
+                {/* Top Trust Pill */}
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-slate-700 bg-slate-800/80 px-3.5 py-1.5 text-xs font-semibold text-slate-100 sm:text-sm">
+                  <span className="text-amber-400">★</span>
+                  <span>
+                    {CLIENT_CONFIG.rating} Rated on Google (
+                    {CLIENT_CONFIG.reviewCount} Reviews) • Dallas, TX
+                  </span>
+                </div>
+
+                {/* Headline */}
+                <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                  Fast, Honest Roof Repair &amp; Replacement in Dallas
+                </h1>
+
+                {/* Subheadline */}
+                <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+                  Storm damage, leaks, or full replacements—get a free,
+                  no-pressure roof inspection within 24 hours.
+                </p>
+
+                {/* 3 Checkmark Bullets */}
+                <ul className="mt-6 space-y-3 text-sm font-medium text-slate-100 sm:text-base">
+                  <li className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#EA580C]" />
+                    <span>Licensed &amp; Insured Texas Crew</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#EA580C]" />
+                    <span>Photo Report &amp; Honest Written Quote</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#EA580C]" />
+                    <span>Most Replacements Completed in 1–2 Days</span>
+                  </li>
+                </ul>
+
+                {/* Primary CTA */}
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <a
+                    href={CLIENT_CONFIG.phoneHref}
+                    className="inline-flex items-center justify-center gap-2.5 rounded-lg bg-[#EA580C] px-6 py-4 text-base font-extrabold text-white shadow-lg transition-colors hover:bg-[#C2410C] focus:outline-none focus:ring-2 focus:ring-[#EA580C] focus:ring-offset-2 focus:ring-offset-[#0F172A]"
+                  >
+                    <Phone className="h-5 w-5" />
+                    <span>Call Now: {CLIENT_CONFIG.phoneDisplay}</span>
+                  </a>
+                  <span className="text-center text-xs font-medium text-slate-300 sm:text-left">
+                    {CLIENT_CONFIG.hours} • Emergency Tarping Available
+                  </span>
+                </div>
+              </div>
+
+              {/* Hero Right Column: Embedded Lead Form Card */}
+              <div
+                id="inspection-form"
+                className="scroll-mt-24 lg:col-span-5"
+              >
+                <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl sm:p-7">
+                  <div className="border-b border-slate-100 pb-4">
+                    <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl">
+                      Request Your Free Roof Inspection
+                    </h2>
+                    <p className="mt-1 text-sm font-medium text-slate-600">
+                      We call back within 24 hours. No spam.
+                    </p>
+                  </div>
+
+                  {submitStatus === "success" ? (
+                    <div className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-5 text-emerald-950">
+                      <div className="flex items-start gap-3">
+                        <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
+                        <div>
+                          <h3 className="text-base font-bold text-emerald-900">
+                            Request Received! We&apos;ll call you shortly.
+                          </h3>
+                          <p className="mt-1 text-sm text-emerald-800">
+                            Need urgent help? Call us directly at{" "}
+                            <a
+                              href={CLIENT_CONFIG.phoneHref}
+                              className="font-bold underline hover:text-emerald-950"
+                            >
+                              {CLIENT_CONFIG.phoneDisplay}
+                            </a>
+                            .
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setSubmitStatus("idle")}
+                            className="mt-4 text-xs font-bold uppercase tracking-wide text-emerald-800 underline hover:text-emerald-950"
+                          >
+                            Submit another request
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+                      {/* Web3Forms Botcheck Honeypot */}
+                      <input
+                        type="checkbox"
+                        name="botcheck"
+                        checked={formData.botcheck}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            botcheck: e.target.checked,
+                          }))
+                        }
+                        className="hidden"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        aria-hidden="true"
+                      />
+
+                      <div>
+                        <label
+                          htmlFor="lead-name"
+                          className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-700"
+                        >
+                          Full Name <span className="text-[#EA580C]">*</span>
+                        </label>
+                        <input
+                          id="lead-name"
+                          name="name"
+                          type="text"
+                          required
+                          placeholder="John Smith"
+                          value={formData.name}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              name: e.target.value,
+                            }))
+                          }
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="lead-phone"
+                          className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-700"
+                        >
+                          Phone Number <span className="text-[#EA580C]">*</span>
+                        </label>
+                        <input
+                          id="lead-phone"
+                          name="phone"
+                          type="tel"
+                          required
+                          placeholder="(214) 555-0199"
+                          value={formData.phone}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              phone: e.target.value,
+                            }))
+                          }
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="lead-address"
+                          className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-700"
+                        >
+                          Property Street Address or ZIP{" "}
+                          <span className="text-[#EA580C]">*</span>
+                        </label>
+                        <input
+                          id="lead-address"
+                          name="address"
+                          type="text"
+                          required
+                          placeholder="1234 Oak Cliff Blvd or 75208"
+                          value={formData.address}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              address: e.target.value,
+                            }))
+                          }
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="lead-service"
+                          className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-700"
+                        >
+                          What Do You Need Help With?
+                        </label>
+                        <select
+                          id="lead-service"
+                          name="service"
+                          value={formData.service}
+                          onChange={(e) =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              service: e.target.value as ServiceOption,
+                            }))
+                          }
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20"
+                        >
+                          {SERVICE_OPTIONS.map((option) => (
+                            <option key={option} value={option}>
+                              {option}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {submitStatus === "error" && (
+                        <div className="rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-900">
+                          <div className="flex items-start gap-2.5">
+                            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                            <div>
+                              <p className="font-semibold">{errorMessage}</p>
+                              <p className="mt-1 text-xs">
+                                Call us directly at{" "}
+                                <a
+                                  href={CLIENT_CONFIG.phoneHref}
+                                  className="font-bold underline"
+                                >
+                                  {CLIENT_CONFIG.phoneDisplay}
+                                </a>
+                                .
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      <button
+                        type="submit"
+                        disabled={submitStatus === "submitting"}
+                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-5 py-3.5 text-base font-extrabold text-white shadow-md transition-colors hover:bg-[#C2410C] focus:outline-none focus:ring-2 focus:ring-[#EA580C] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-75"
+                      >
+                        {submitStatus === "submitting" ? (
+                          <>
+                            <Loader2 className="h-5 w-5 animate-spin" />
+                            <span>Sending Request...</span>
+                          </>
+                        ) : (
+                          <span>Get My Free Inspection</span>
+                        )}
+                      </button>
+
+                      <p className="text-center text-xs text-slate-500">
+                        Serving {CLIENT_CONFIG.cityArea}. Honest written
+                        estimates.
+                      </p>
+                    </form>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. TRUST BAR (4-COLUMN HORIZONTAL STRIP) */}
+        <section className="border-b border-slate-200 bg-[#F8FAFC]">
+          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {TRUST_BAR_ITEMS.map(({ icon: Icon, label }) => (
+                <div
+                  key={label}
+                  className="flex items-center gap-3 rounded-lg bg-white px-4 py-3 shadow-xs ring-1 ring-slate-200/80"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0F172A] text-[#EA580C]">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <span className="text-sm font-bold text-[#0F172A]">
+                    {label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 4. CORE SERVICES SECTION */}
+        <section
+          id="services"
+          className="scroll-mt-20 bg-white py-16 sm:py-20"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">
+                <Wrench className="h-4 w-4" />
+                Dallas Roofing Services
+              </span>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl">
+                Built for North Texas Hail, Heat &amp; High Winds
+              </h2>
+              <p className="mt-3 text-base text-slate-600 sm:text-lg">
+                Whether you need a targeted leak fix or a full architectural
+                shingle replacement, our crew does the job right the first time.
+              </p>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+              {CORE_SERVICES.map((service) => {
+                const Icon = service.icon;
+                return (
+                  <div
+                    key={service.title}
+                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-[#F8FAFC] p-6 transition-shadow hover:shadow-md"
+                  >
+                    <div>
+                      <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#0F172A] text-white">
+                        <Icon className="h-6 w-6 text-[#EA580C]" />
+                      </div>
+                      <h3 className="mt-5 text-lg font-extrabold text-[#0F172A]">
+                        {service.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                        {service.description}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 border-t border-slate-200 pt-4">
+                      <a
+                        href="#inspection-form"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          scrollToSection(
+                            "inspection-form",
+                            service.serviceOption
+                          );
+                        }}
+                        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#EA580C] transition-colors hover:text-[#C2410C]"
+                      >
+                        <span>Schedule Inspection</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 5. SIMPLE 3-STEP PROCESS SECTION */}
+        <section
+          id="process"
+          className="scroll-mt-20 border-y border-slate-200 bg-[#F8FAFC] py-16 sm:py-20"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-2xl text-center">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">
+                How It Works
+              </span>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl">
+                Simple, Straightforward Roofing From Start to Finish
+              </h2>
+              <p className="mt-3 text-base text-slate-600">
+                No pushy sales pitches, no hidden add-ons, and no mess left in
+                your driveway.
+              </p>
+            </div>
+
+            <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
+              {PROCESS_STEPS.map((item) => (
+                <div
+                  key={item.step}
+                  className="relative rounded-xl border border-slate-200 bg-white p-7 shadow-xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-[#EA580C] text-base font-extrabold text-white">
+                      {item.step}
+                    </span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Step {Number(item.step)}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 text-xl font-extrabold text-[#0F172A]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {item.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 6. GOOGLE REVIEWS SECTION */}
+        <section id="reviews" className="scroll-mt-20 bg-white py-16 sm:py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col items-start justify-between gap-4 border-b border-slate-200 pb-8 sm:flex-row sm:items-end">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <GoldStars count={5} />
+                  <span className="text-sm font-bold text-slate-700">
+                    {CLIENT_CONFIG.rating} out of 5.0
+                  </span>
+                </div>
+                <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl">
+                  Trusted by {CLIENT_CONFIG.reviewCount} Dallas Homeowners
+                </h2>
+              </div>
+              <p className="text-sm font-semibold text-slate-600">
+                Rated {CLIENT_CONFIG.rating}★ on Google in{" "}
+                {CLIENT_CONFIG.cityArea}
+              </p>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+              {CLIENT_CONFIG.reviews.map((review) => (
+                <article
+                  key={review.author}
+                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <GoldStars count={review.rating} />
+                      <span className="text-xs font-medium text-slate-400">
+                        {review.timeAgo}
+                      </span>
+                    </div>
+                    <p className="mt-4 text-sm leading-relaxed text-slate-700">
+                      &ldquo;{review.text}&rdquo;
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+                    <span className="text-sm font-extrabold text-[#0F172A]">
+                      {review.author}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-700">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                      Verified Google Review
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 7. DALLAS SERVICE AREA + FINAL CTA BANNER */}
+        <section
+          id="service-area"
+          className="scroll-mt-20 border-t border-slate-200 bg-[#F8FAFC] pt-16"
+        >
+          <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-3xl text-center">
+              <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#EA580C]">
+                <MapPin className="h-4 w-4" />
+                Local Service Area
+              </div>
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+                Proudly Serving {CLIENT_CONFIG.cityArea}
+              </h2>
+              <p className="mt-2 text-sm text-slate-600 sm:text-base">
+                Dispatched daily from our Bishop Arts office to neighborhoods
+                across Greater Dallas:
+              </p>
+
+              <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+                {DFW_CITIES.map((city) => (
+                  <span
+                    key={city}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-bold text-[#0F172A] shadow-2xs"
+                  >
+                    <MapPin className="h-3.5 w-3.5 text-[#EA580C]" />
+                    {city}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Bold Dark Final CTA Banner */}
+          <div className="relative overflow-hidden bg-[#0F172A] py-14 text-white sm:py-16">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-cover bg-center opacity-20"
+              style={{ backgroundImage: `url('${CTA_BG_IMAGE}')` }}
+            />
+            <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+              <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+                Spotted a Leak or Hail Damage? Don&apos;t Wait for the Next
+                Storm.
+              </h2>
+              <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">
+                Get fast, honest answers and a photo-documented inspection from
+                a local {CLIENT_CONFIG.companyName} specialist within 24 hours.
+              </p>
+
+              <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+                <a
+                  href={CLIENT_CONFIG.phoneHref}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#EA580C] px-7 py-4 text-base font-extrabold text-white shadow-lg transition-colors hover:bg-[#C2410C] sm:w-auto"
+                >
+                  <Phone className="h-5 w-5" />
+                  <span>Call {CLIENT_CONFIG.phoneDisplay}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection("inspection-form")}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-600 bg-slate-800/80 px-7 py-4 text-base font-bold text-white transition-colors hover:bg-slate-700 sm:w-auto"
+                >
+                  <span>Book Free Inspection</span>
+                  <ArrowRight className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* 8. CLEAN FOOTER (Extra bottom padding on mobile for sticky bottom bar) */}
+      <footer className="border-t border-slate-800 bg-[#0F172A] pt-12 pb-28 text-slate-300 md:pb-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            {/* Company Info */}
+            <div>
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="h-6 w-6 text-[#EA580C]" />
+                <span className="text-xl font-extrabold text-white">
+                  {CLIENT_CONFIG.companyName}
+                </span>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-slate-400">
+                Dependable residential roof repair, storm restoration, and full
+                roof replacement serving {CLIENT_CONFIG.cityArea}.
+              </p>
+            </div>
+
+            {/* Address & Hours */}
+            <div className="space-y-3 text-sm">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-white">
+                Office &amp; Hours
+              </h3>
+              <p className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#EA580C]" />
+                <span>{CLIENT_CONFIG.address}</span>
+              </p>
+              <p className="flex items-center gap-2.5">
+                <Clock className="h-4 w-4 shrink-0 text-[#EA580C]" />
+                <span>{CLIENT_CONFIG.hours}</span>
+              </p>
+            </div>
+
+            {/* Direct Contact */}
+            <div className="space-y-3 text-sm">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-white">
+                Contact Us
+              </h3>
+              <p>
+                <a
+                  href={CLIENT_CONFIG.phoneHref}
+                  className="inline-flex items-center gap-2.5 font-bold text-white transition-colors hover:text-[#EA580C]"
+                >
+                  <Phone className="h-4 w-4 text-[#EA580C]" />
+                  <span>{CLIENT_CONFIG.phoneDisplay}</span>
+                </a>
+              </p>
+              <p>
+                <a
+                  href={`mailto:${CLIENT_CONFIG.email}`}
+                  className="inline-flex items-center gap-2.5 transition-colors hover:text-white"
+                >
+                  <Mail className="h-4 w-4 text-[#EA580C]" />
+                  <span>{CLIENT_CONFIG.email}</span>
+                </a>
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-slate-800 pt-6 text-xs text-slate-500 sm:flex-row">
+            <p>
+              &copy; {new Date().getFullYear()} {CLIENT_CONFIG.companyName}. All
+              rights reserved.
+            </p>
+            <p>Licensed &amp; Insured Roofing Contractor • Dallas, TX</p>
+          </div>
+        </div>
+      </footer>
+
+      {/* 9. MOBILE-ONLY STICKY BOTTOM BAR */}
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-4px_20px_rgba(15,23,42,0.12)] backdrop-blur-sm md:hidden">
+        <div className="grid grid-cols-2 gap-2.5">
+          <a
+            href={CLIENT_CONFIG.phoneHref}
+            className="flex items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-3 text-sm font-extrabold text-white transition-colors active:bg-slate-800"
+          >
+            <Phone className="h-4 w-4 text-[#EA580C]" />
+            <span>Call Now</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => scrollToSection("inspection-form")}
+            className="flex items-center justify-center rounded-lg bg-[#EA580C] px-4 py-3 text-sm font-extrabold text-white transition-colors hover:bg-[#C2410C]"
+          >
+            Free Inspection
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
