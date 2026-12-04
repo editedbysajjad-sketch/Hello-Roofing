@@ -1,18 +1,22 @@
 import React, { useState } from "react";
 import {
   ArrowRight,
+  Award,
+  BadgeCheck,
+  Building2,
+  CalendarCheck,
   CheckCircle2,
   ClipboardCheck,
   Clock,
   CloudRain,
   Droplets,
-  FileText,
+  Grid2x2,
   Home,
+  Layers,
   MapPin,
   Menu,
   Phone,
-  ShieldCheck,
-  Sparkles,
+  Shield,
   Star,
   X,
 } from "lucide-react";
@@ -33,16 +37,26 @@ interface GoogleReview {
   location?: string;
 }
 
+interface BusinessHourRow {
+  days: string;
+  hours: string;
+  highlight?: boolean;
+  closed?: boolean;
+}
+
 interface ClientConfig {
   companyName: string;
   phoneDisplay: string;
   phoneHref: string;
   email: string;
   address: string;
+  mapEmbedUrl: string;
   cityArea: string;
   rating: string;
   reviewCount: string;
   hours: string;
+  footerHours: string;
+  businessHours: BusinessHourRow[];
   web3formsKey: string;
   facebookUrl: string;
   instagramUrl: string;
@@ -55,10 +69,20 @@ export const CLIENT_CONFIG: ClientConfig = {
   phoneHref: "tel:+12148935693",
   email: "",
   address: "919 N Bishop Ave C, Dallas, TX 75208",
+  mapEmbedUrl:
+    "https://maps.google.com/maps?q=919+N+Bishop+Ave+C,+Dallas,+TX+75208&output=embed",
   cityArea: "Dallas & DFW Metroplex",
   rating: "4.9",
   reviewCount: "71",
   hours: "Mon–Sat: 7:00 AM – 7:00 PM",
+  footerHours: "Mon–Sat (Wed–Fri 24 Hrs) • Sun Closed",
+  businessHours: [
+    { days: "Mon", hours: "7:00 AM – 8:00 PM" },
+    { days: "Tue", hours: "7:00 AM – 2:00 PM" },
+    { days: "Wed – Fri", hours: "Open 24 Hours", highlight: true },
+    { days: "Sat", hours: "7:00 AM – 5:30 PM" },
+    { days: "Sun", hours: "Closed", closed: true },
+  ],
   web3formsKey: "72ee635c-a1f2-444d-b871-8b1315e7c44e",
   facebookUrl: "https://www.facebook.com/helloroofing/",
   instagramUrl: "https://www.instagram.com/helloroofing/",
@@ -101,24 +125,24 @@ const LOCAL_TRUCK_IMAGE = "/assets/aistudio/image__1__acebe1c7.png";
 
 const TRUST_BAR_ITEMS = [
   {
+    icon: Award,
+    label: "BBB Accredited A+ Rating",
+    detail: "0 complaints in 3 years",
+  },
+  {
+    icon: CalendarCheck,
+    label: "7+ Years Serving Dallas",
+    detail: "Locally trusted since 2019",
+  },
+  {
+    icon: BadgeCheck,
+    label: "CertainTeed & GenFlex Certified",
+    detail: "Certified roofing contractor",
+  },
+  {
     icon: Clock,
     label: "Free 24-Hr Inspections",
-    detail: "Same-day & next-day DFW slots",
-  },
-  {
-    icon: ShieldCheck,
-    label: "Licensed & Insured",
-    detail: "Experienced Texas roofing crew",
-  },
-  {
-    icon: FileText,
-    label: "Insurance Claim Documentation",
-    detail: "Photo proof & adjuster walk-through",
-  },
-  {
-    icon: Sparkles,
-    label: "Full Yard Nail Sweep",
-    detail: "Double magnetic driveway & lawn pass",
+    detail: "Licensed, insured & full nail sweep",
   },
 ];
 
@@ -133,7 +157,7 @@ const CORE_SERVICES: Array<{
     number: "01",
     title: "Roof Replacement",
     description:
-      "Asphalt shingle, clay tile, and metal upgrades engineered for Texas heat, high winds, and hail.",
+      "CertainTeed architectural shingle systems built for Texas heat, high winds, and hail.",
     icon: Home,
     serviceOption: "Full Roof Replacement",
   },
@@ -141,7 +165,7 @@ const CORE_SERVICES: Array<{
     number: "02",
     title: "Storm & Hail Damage Repair",
     description:
-      "Fast emergency tarping, clear photo documentation, and on-site insurance adjuster walk-throughs.",
+      "Fast tarping, photo documentation, and on-site insurance adjuster walk-throughs.",
     icon: CloudRain,
     serviceOption: "Storm / Hail Damage",
   },
@@ -149,7 +173,7 @@ const CORE_SERVICES: Array<{
     number: "03",
     title: "Emergency Roof Leak Repair",
     description:
-      "Chimney flashing, pipe vents, valleys, and wind-lifted shingles sealed and repaired fast.",
+      "Chimney flashing, pipe vents, valleys, and wind-lifted shingles sealed fast.",
     icon: Droplets,
     serviceOption: "Roof Leak Repair",
   },
@@ -157,8 +181,40 @@ const CORE_SERVICES: Array<{
     number: "04",
     title: "Roof Inspections & Maintenance",
     description:
-      "Honest assessments—we never push a full roof replacement when a targeted repair solves the issue.",
+      "Honest assessments—we never push a replacement when a targeted repair works.",
     icon: ClipboardCheck,
+    serviceOption: "Free Roof Inspection",
+  },
+  {
+    number: "05",
+    title: "Metal Roofing",
+    description:
+      "Standing-seam and metal roof systems engineered for hail resistance and energy savings.",
+    icon: Shield,
+    serviceOption: "Full Roof Replacement",
+  },
+  {
+    number: "06",
+    title: "Flat Roofing",
+    description:
+      "GenFlex-certified TPO, modified bitumen, and low-slope membranes built to prevent ponding.",
+    icon: Layers,
+    serviceOption: "Full Roof Replacement",
+  },
+  {
+    number: "07",
+    title: "Tile Roofing",
+    description:
+      "Clay and concrete barrel tile installations, underlayment upgrades, and tile resets.",
+    icon: Grid2x2,
+    serviceOption: "Full Roof Replacement",
+  },
+  {
+    number: "08",
+    title: "Commercial Roofing",
+    description:
+      "Reliable flat and low-slope replacements, coatings, and leak repairs for DFW businesses.",
+    icon: Building2,
     serviceOption: "Free Roof Inspection",
   },
 ];
@@ -572,23 +628,23 @@ export default function App() {
                 Built for North Texas Hail, Heat &amp; High Winds
               </h2>
               <p className="mt-3 text-base leading-relaxed text-slate-600">
-                From targeted leak repairs to full architectural shingle and
-                clay tile replacements, our crew gives you honest options and
-                solid craftsmanship.
+                From emergency leak repairs to shingle, metal, flat, tile, and
+                commercial roofing systems, our certified crew delivers honest
+                options and lasting workmanship.
               </p>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {CORE_SERVICES.map((service) => {
                 const Icon = service.icon;
                 return (
                   <article
                     key={service.title}
-                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-[#F8FAFC] p-6 transition-colors duration-150 hover:border-slate-300"
+                    className="flex flex-col justify-between rounded-xl border border-slate-200 bg-[#F8FAFC] p-5 transition-colors duration-150 hover:border-slate-300"
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0266B3] text-white">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0266B3] text-white">
                           <Icon className="h-5 w-5" aria-hidden={true} />
                         </div>
                         <span className="font-display text-sm font-bold tabular-nums text-slate-400">
@@ -596,7 +652,7 @@ export default function App() {
                         </span>
                       </div>
 
-                      <h3 className="mt-5 text-lg font-bold text-[#0B2545]">
+                      <h3 className="mt-4 text-base font-bold text-[#0B2545] sm:text-[17px]">
                         {service.title}
                       </h3>
                       <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -604,7 +660,7 @@ export default function App() {
                       </p>
                     </div>
 
-                    <div className="mt-6 border-t border-slate-200 pt-4">
+                    <div className="mt-5 border-t border-slate-200 pt-3.5">
                       <button
                         type="button"
                         onClick={() =>
@@ -760,12 +816,30 @@ export default function App() {
                   Proudly Serving {CLIENT_CONFIG.cityArea}
                 </h2>
                 <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                  Based right on N Bishop Ave in Oak Cliff, our crews are on
-                  Dallas roofs daily—ready for fast storm inspections, leak
-                  calls, and full replacements across DFW.
+                  Serving Dallas, Collin, and Tarrant Counties since 2019. Based
+                  right on N Bishop Ave in Oak Cliff, our crews are on North
+                  Texas roofs daily for fast storm inspections, leak repairs,
+                  and residential or commercial replacements.
                 </p>
 
-                <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-slate-200 py-3 text-sm font-bold text-[#0B2545]">
+                  {["Dallas County", "Collin County", "Tarrant County"].map(
+                    (county) => (
+                      <span
+                        key={county}
+                        className="inline-flex items-center gap-2"
+                      >
+                        <CheckCircle2
+                          className="h-4 w-4 shrink-0 text-[#0266B3]"
+                          aria-hidden="true"
+                        />
+                        <span>{county}</span>
+                      </span>
+                    )
+                  )}
+                </div>
+
+                <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
                   {DFW_CITIES.map((city) => (
                     <li
                       key={city}
@@ -800,6 +874,119 @@ export default function App() {
                     <p className="mt-1 text-xs leading-relaxed text-slate-600">
                       {CLIENT_CONFIG.address} · {CLIENT_CONFIG.hours}
                     </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 7B. LOCATION & HOURS SPLIT SECTION */}
+          <div
+            id="location-hours"
+            className="scroll-mt-20 border-t border-slate-200 bg-[#F8FAFC]"
+          >
+            <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+              <div className="max-w-2xl">
+                <p className="text-sm font-semibold text-[#0266B3]">
+                  Location &amp; Hours
+                </p>
+                <h2 className="mt-2 text-balance text-2xl font-extrabold tracking-tight text-[#0B2545] sm:text-3xl">
+                  Visit Our Oak Cliff Office or Call Anytime
+                </h2>
+              </div>
+
+              <div className="mt-8 grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
+                {/* Left Side: Responsive Google Map Embed */}
+                <div className="lg:col-span-7">
+                  <div className="h-[320px] w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:h-[360px] lg:h-full lg:min-h-[380px]">
+                    <iframe
+                      title={`${CLIENT_CONFIG.companyName} Office Map - ${CLIENT_CONFIG.address}`}
+                      src={CLIENT_CONFIG.mapEmbedUrl}
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      className="h-full w-full border-0"
+                    />
+                  </div>
+                </div>
+
+                {/* Right Side: Clean Contact Details & Business Hours */}
+                <div className="lg:col-span-5">
+                  <div className="flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+                    <div className="space-y-5">
+                      {/* Office Address */}
+                      <div className="flex items-start gap-3.5">
+                        <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0266B3] text-white">
+                          <MapPin className="h-5 w-5" aria-hidden="true" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold tracking-wide text-slate-500 uppercase">
+                            Office
+                          </p>
+                          <p className="mt-0.5 text-sm font-bold text-[#0B2545] sm:text-base">
+                            {CLIENT_CONFIG.address}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Clickable Phone */}
+                      <div className="flex items-start gap-3.5 border-t border-slate-100 pt-5">
+                        <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0266B3] text-white">
+                          <Phone className="h-5 w-5" aria-hidden="true" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold tracking-wide text-slate-500 uppercase">
+                            Phone
+                          </p>
+                          <a
+                            href={CLIENT_CONFIG.phoneHref}
+                            className="mt-0.5 inline-block text-base font-extrabold tabular-nums text-[#0B2545] transition-colors hover:text-[#0266B3] sm:text-lg"
+                          >
+                            {CLIENT_CONFIG.phoneDisplay}
+                          </a>
+                        </div>
+                      </div>
+
+                      {/* Business Hours List */}
+                      <div className="border-t border-slate-100 pt-5">
+                        <div className="flex items-center gap-3.5">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0266B3] text-white">
+                            <Clock className="h-5 w-5" aria-hidden="true" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold tracking-wide text-slate-500 uppercase">
+                              Business Hours
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              Central Time · Dallas, TX
+                            </p>
+                          </div>
+                        </div>
+
+                        <dl className="mt-4 divide-y divide-slate-100 rounded-lg border border-slate-100 bg-[#F8FAFC] px-4 py-1 text-sm">
+                          {CLIENT_CONFIG.businessHours.map((row) => (
+                            <div
+                              key={row.days}
+                              className="flex items-center justify-between gap-4 py-2.5"
+                            >
+                              <dt className="font-semibold text-[#0B2545]">
+                                {row.days}
+                              </dt>
+                              <dd
+                                className={
+                                  row.highlight
+                                    ? "font-bold tabular-nums text-[#0266B3]"
+                                    : row.closed
+                                      ? "font-medium text-slate-500"
+                                      : "font-medium tabular-nums text-slate-700"
+                                }
+                              >
+                                {row.hours}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -910,7 +1097,7 @@ export default function App() {
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#0266B3] text-white">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
-                <span>{CLIENT_CONFIG.hours}</span>
+                <span>{CLIENT_CONFIG.footerHours}</span>
               </p>
             </div>
 
