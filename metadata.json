@@ -1,6 +1,6 @@
 {
-  "name": "Hello Roofing — Dallas Roof Repair & Replacement",
-  "description": "Fast, honest roof repair, storm damage restoration, and full roof replacement in Dallas, Oak Cliff, and the DFW Metroplex. Request a free 24-hour roof inspection.",
+  "name": "Just Roofs LLC — River Falls, WI Roofing Contractor",
+  "description": "Quality residential and commercial roofing across River Falls, WI and the St. Croix Valley. Over 26 years of experience, GAF Certified, locally owned and family operated.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
